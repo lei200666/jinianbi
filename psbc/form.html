@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <META http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <style type="text/css">
+        .e-select-area { display: inline-block; width: 260px; font-size: 14px; vertical-align: middle; }
+        .e-select-show { border: 1px solid #eaeaea; border-radius: 5px; height: 42px; white-space: nowrap; background: #F8F8F8; padding-left: 5px; }
+        .e-select-show span { display: block; float: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 12px 0px; }
+        .e-select-show span.one { max-width: 200px; }
+        .e-select-show span.more { max-width: 75px; }
+        /* .e-select-list span:hover { color: #FFFFFF!important; background: #078b1b; border-radius:3px; } */
+        .e-select-show i { display: block; float: left; padding: 0 3px; color: #999999; margin: 12px 0px; }
+        .e-select-list { display: none; position: absolute; border: 1px solid #eaeaea; width: 258px; max-height: 290px; z-index: 10; background: #FFFFFF; text-align: center; white-space: nowrap; box-shadow: 0 2px 5px 0 #888888; overflow-y: scroll; }
+        .e-select-list-title { position: sticky; top: 0; background: #F8F8F8; border: 1px solid #F8F8F8; }
+        .e-select-list-item { cursor: pointer; line-height: 30px; }
+        .e-select-list-item:hover { color: #FFFFFF!important; background: #078b1b; border-radius:3px; }
+        .e-select-triangle { width: 0px; height: 0px; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 6px solid #000000; display: block; margin: 18px 6px; float: right; }
+        
+        span.a { display: inline-block; }
+        span.b1 { display: inline-block; width: 60%; }
+        span.b2 { display: inline-block; width: 40%; }
+        span.c1 { display: inline-block; width: 40%; }
+        span.c2 { display: inline-block; width: 20%; }
+        span.c3 { display: inline-block; width: 40%; }
+
+        .e-hint-left { margin-left: 10px; font-size: 14px; color: #078b1b !important; display: inline-block; vertical-align: middle; }
+        .e-units { display: inline-block; vertical-align: middle; width: 42px; height: 40px; line-height: 38px; text-align: center; font-size: 16px; background: #F8F8F8; border: 1px solid #eaeaea; border-radius: 0px 5px 5px 0px; }
+        .e-select { width: 260px!important; height: 42px!important; border-radius: 5px; padding: 0; }
+        .e-refresh { margin-left: 10px; display: inline-block; vertical-align: middle; }
+        @-webkit-keyframes rotation { from {-webkit-transform: rotate(0deg);} to {-webkit-transform: rotate(360deg);} }
+        @keyframes rotation { from {-webkit-transform: rotate(0deg); transform: rotate(0deg);} to {-webkit-transform: rotate(360deg); transform: rotate(360deg);}}
+        
+        /* 交互样式 */
+        .disable { pointer-events: none; background: #d6d6d6;}
+        .default { color: #757575;}
+        .hover { cursor: pointer; }
+        .hover:hover { color: #FFFFFF!important; background: #078b1b; border-radius:3px; }
+
+    </style>
+
+<link rel="stylesheet" href="psbc-base.css?v=5">
+</head>
+
+<body>
+<div class="e-header" id="headDiv">
+    <div class="header-minder">
+        <div class="header-wraper clearfix">
+            <div class="minder-right">
+                <a href="javascript:void(0);" id="toolbarSwitch" style="color:#000;">无障碍浏览</a>
+                <a href="javascript:void(0);" style="color:#000;">关怀版</a>
+                <a class="minder-back-home" id="returnDoor" href="https://www.psbc.com" style="color:#000;">返回门户</a>
+                <a class="minder-font" href="javascript:void(0);" id="fontBS" style="color:#000;">放大字体</a>
+                <a class="minder-customer" href="javascript:void(0);" id="online" style="color:#000;">在线客服</a>
+            </div>
+            <div class="minder-left">
+                <span class="e-cor-666 ml-10" style="color:#000;">24小时服务热线：95580</span><span class="e-cor-666 ml-10" style="color:#000;">信用卡服务热线：40088-95580</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="mainTransCon">
+<div class="transaction-window">
+<div class="window-body">
+<div class="e-main">
+<div id="main-transaction-area" class="main-wraper">
+    <div class="main-step">
+        <span class="e-fl e-fz-18 ml-40">纪念币预约</span>
+        <ul class="e-fr">
+            <li class="main-step-done">预约入口</li>
+            <li class="main-step-do">信息录入</li>
+            <li class="main-step-not">预约成功</li>
+        </ul>
+    </div>
+    <div class="z-load" style="display: none;">
+        <div class="z-load-spinner">
+            <div class="z-load-spinner-bounce1"></div>
+            <div class="z-load-spinner-bounce2"></div>
+            <div class="z-load-spinner-bounce3"></div>
+        </div>
+        <div class="z-load-forkP" onclick="LoadingFadeOutAll()">
+            <div class="z-load-fork"></div>
+        </div>
+    </div>
+    <div class="e-query-list-1" style="font-size: 100%;">
+        <ul class="clearfix">
+            <li>
+                <label class="e-lab">纪念币/钞名称</label>
+                <i class="e-lab e-info" id="coinName" style="white-space: pre;"></i>
+            </li>
+            <li style="display: none;">
+                <label class="e-lab">纪念币编号</label>
+                <i class="e-lab e-info" id="coinNo" data-toggle="echo"></i>
+            </li>
+            <li>
+                <label class="e-lab"><i class="label-minder"></i>客户姓名</label>
+                <input class="e-inp" id="name" type="text" value="" placeholder="请输入您的姓名"
+                    data-validate='{"id":"name", "name":"客户姓名","request":true,"checker":"checkNameForCoinOrder","tipId":"tipName"}' />
+				<button class="e-btn" id="rareCharacterInputButton" style='vertical-align: middle; display: inline-block;font-weight:bold;font-family: 宋体;font-size:18px;padding:0 7.5px 0px 7.5px;height: 30px;'>
+					生僻字
+				</button>
+                <i class="e-wrong" id="tipName"></i>
+            </li>
+            <li>
+                <label class="e-lab">证件类型</label>
+                <i class="e-lab e-info" data-toggle="echo">第二代居民身份证</i>
+            </li>
+            <li>
+                <label class="e-lab"><i class="label-minder"></i>证件号码</label>
+                <input class="e-inp" id="idNo" type="text" value="" placeholder="请输入您的证件号码"
+                    data-validate='{"id":"idNo", "name":"证件号码","request":true,"checker":"checkIDNumberForCoinOrder","tipId":"tipCertNo"}' />
+                <i style="font-size:14px;margin-left:20px;"></i>
+                <i class="e-wrong" id="tipCertNo"></i>
+            </li>
+            <li>
+                <label class="e-lab"><i class="label-minder"></i>手机号码</label>
+                <input class="e-inp" id="phone" type="text" value="" placeholder="请输入您的手机号"
+                    data-validate='{"id":"phone", "name":"手机号码","request":true,"type":"mobile","tipId":"tipPhone"}' />
+                <i class="e-wrong" id="tipPhone"></i>
+            </li>
+            <li>
+                <label class="e-lab"><i class="label-minder"></i>省/市/地区</label>
+                <div class="e-select-area area-select">
+                    <div class="e-select-show" id="areaSelect">
+                        <span class="e-select-province more hover default" code="">请选择省</span><i>/</i>
+                        <span class="e-select-city more hover default" code="">请选择市</span><i>/</i>
+                        <span class="e-select-country more hover default" code="">请选择地区</span>
+                        <est class="e-select-triangle"></est>
+                    </div>
+                    <div class="e-select-list area-select-list"></div>
+                </div>
+                <i class="e-wrong" id="tipAreaName"></i>
+            </li>
+            <li>
+                <label class="e-lab"><i class="label-minder"></i>预约网点</label>
+                <div class="e-select-area branch-select">
+                    <div class="e-select-show" id="branchSelect">
+                        <span class="e-select-branch one default" code="">请选择预约网点</span>
+                        <est class="e-select-triangle"></est>
+                    </div>
+                    <div class="e-select-list branch-select-list" style="width: 500px;"></div>
+                </div>
+                <i class="e-hint-left" id="branchHintNum"></i>
+                <img id="branchHintNumUpdate" class="e-refresh" style="display: none;" src="./images/icon/foreign-chart04.png"></img>
+                <i class="e-wrong" id="tipBranchName"></i>
+            </li>
+            <li>
+                <label class="e-lab"><i class="label-minder"></i>预约数量</label>
+                <input class="e-inp" id="num" type="text" value="" style="width: 200px;" placeholder=""
+                    data-validate='{"id":"num", "name":"预约数量","request":true,"checker":"checkNumForCoinOrder","tipId":"tipNum"}' />
+                <span id="units" class="e-units"></span>
+                <i class="e-hint-left" id="sumAmount"></i>
+                <i class="e-wrong" id="tipNum"></i>
+            </li>
+            <li>
+                <label class="e-lab"><i class="label-minder"></i>兑换日期</label>
+                <div class="e-select-area date-select">
+                    <div class="e-select-show" id="edateSelect">
+                        <span class="e-select-edate one default" code="">请选择兑换日期</span>
+                        <est class="e-select-triangle"></est>
+                    </div>
+                    <div class="e-select-list edate-select-list"></div>
+                </div>
+                <i class="e-wrong" id="tipEdate"></i>
+            </li>
+            <li>
+                <label class="e-lab"><i class="label-minder"></i>图形验证码</label>
+                <input class="e-inp" id="checkCode" type="text" placeholder="请输入图形验证码" maxlength="4"
+                    data-validate='{"id":"checkCode","maxLength":"4","name":"验证码","request":true,"tipId":"tipCheckCode"}' />
+                <img class="icon-login-yzm" id="verifyImg" style="height:40px;width:114px;font-size:12px;" alt="操作过于频繁，请稍后再试"/>
+                <span class="query-tip">请输入图片中"<b class="e-cor-red">四位红色大号</b>"验证码</span>
+                <i class="e-wrong" id="tipCheckCode"></i>
+            </li>
+            <li id="smsLi">
+                <label class="e-lab"><i class="label-minder"></i>短信验证码:</label>
+                <input class="e-inp" id="mobileVerifyCode" type="text" value="" placeholder="请点击发送短信验证码"
+                    readonly="readonly"
+                    data-validate='{"id":"mobileVerifyCode", "name":"短信验证码", "request":false,"tipId":"tipmobileVerify"}' />
+                <a class="query-thing e-hint-left" id="sendPassword" href="javascript:;">发送短信验证码</a>
+                <a class="query-thing e-cor-green ml-20" id="send_pwd_count" style="display:none"></a>
+                <i class="e-wrong" id="tipmobileVerify"></i>
+            </li>
+        </ul>
+    </div>
+    <div class="e-query-list-2">
+        <p class="e-ac mt-15 mb-35">
+            <button class="e-btn" data-toggle="prev">上一步</button>
+            <!-- <button class="e-btn" id = "reset" data-toggle="reset">重置</button> -->
+            <button class="e-btn" id="submit">下一步</button>
+            <input id="submit1" type="hidden" data-toggle="submit" />
+        </p>
+    </div>
+    <div class="main-foot" id="explain"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="e-footer">
+    <div class="footer-wraper clearfix">
+        <div class="footer-main-01 e-fl">
+            <a href="javascript:;">信用卡客服 &nbsp;&nbsp;&nbsp;&nbsp;40088-95580</a>
+        </div>
+        <div class="footer-main-02 e-fl">
+            <div class="footer-menu">
+                <ul>
+                    <li><a href="javascript:;">网银助手</a></li>
+                    <li><a href="javascript:;">开通流程</a></li>
+                    <li><a href="javascript:;">下载专区</a></li>
+                    <li><a href="javascript:;">安全提示</a></li>
+                </ul>
+            </div>
+            <p class="footer-info mt-15">
+                Copyright(C)2007 psbc.com 　All Rights Reserved <br>中国邮政储蓄银行 版权所有 京ICP备07021605号
+            </p>
+        </div>
+        <div class="footer-main-03 e-fr">
+            <a class="num-bank" href="javascript:;" style="background-size:82px 82px">下载手机银行</a>
+        </div>
+    </div>
+</div>
+<script src="psbc-data-coin.js?v=5"></script><script src="psbc-area-data.js?v=5"></script><script src="psbc-mock.js?v=5"></script></body>
+
+</html>

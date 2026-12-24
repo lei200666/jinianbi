@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>纪念币预约</title>
+<link rel="stylesheet" href="psbc-base.css?v=5">
+<style>
+    /* 官方入口页的纪念币卡片样式（来自官方页面内联样式） */
+    div.coinInfo { text-align: center; border-radius: 10px; width: 600px; margin: 15px auto; padding: 10px 0px 5px 0px; box-shadow: 0 0 5px 0 #888888; z-index: 10; }
+    div.bannerImg { text-align: center; margin: -20px 0px -0px 0px; }
+    div.coinInfo li { margin: 10px auto; display: block; font-size: 18px; font-family: 黑体; }
+    div.coinInfo li .coinImg { display: inline-block; vertical-align: middle; width:80px; object-fit: cover; margin-right: 10px;}
+    div.coinInfo li .coinName { color: #333333; font-size: 20px; font-weight: bold; display: inline-block; vertical-align: middle; }
+    div.coinInfo li .label { display: inline-block; text-align: right; color: #999999; vertical-align: middle; }
+    div.coinInfo li .infoImg { display: inline-block; vertical-align: middle; margin: 0px 8px 0px 0px; }
+    div.coinInfo li .info { display: inline-block; width: 322px; color: #333333; text-align: left; vertical-align: middle; }
+    div.coinInfo li .branch { vertical-align: text-top !important; }
+    div.coinInfo li .coinOrder { display: inline-block; text-align: center; width: 120px; line-height: 40px; background: #888888; color: #FFFFFF; border: 2px solid #888888; border-radius: 10px; font-size: 20px; margin: 10px auto; cursor:pointer;}
+    div.coinInfo li .enabled { background: #FFFFFF!important; color: #229057!important; border: 2px solid #229057!important; }
+    div.coinInfo li .coinOrder:active{cursor:default;}
+
+    .batch-select-area { display: inline-block; width: 322px; height: 36px; vertical-align: middle; }
+    .batch-select-show { border: 1px solid #eaeaea; border-radius: 5px; height: 36px; white-space: nowrap; background:#F8F8F8;}
+    .batch-select-show span { display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+    .batch-select-list { display: none; position: absolute; border: 1px solid #eaeaea; width: 320px; max-height: 290px; z-index: 10; background: #FFFFFF; text-align: center; white-space: nowrap; box-shadow: 0 2px 5px 0 #888888;overflow-y: scroll; }
+
+    /* 本模拟页提示弹窗样式 */
+    .psbc-notice-mask{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:9000;display:flex;align-items:center;justify-content:center;}
+    .psbc-notice-card{width:720px;max-height:78vh;background:#fff;border-radius:4px;box-shadow:0 8px 28px rgba(0,0,0,.28);overflow:hidden;display:flex;flex-direction:column;}
+    .psbc-notice-title{height:46px;line-height:46px;padding:0 18px;font-size:16px;font-weight:700;color:#007a3d;border-bottom:1px solid #e5e5e5;background:#f7fbf8;}
+    .psbc-notice-body{padding:14px 20px;font-size:14px;line-height:1.9;color:#333;overflow:auto;}
+    .psbc-notice-btns{text-align:center;padding:12px 0 16px;}
+    .psbc-notice-btns button{margin:0 12px;padding:7px 26px;font-size:14px;border:none;border-radius:3px;cursor:pointer;background:#078b1b;color:#fff;}
+    .psbc-notice-btns button.gray{background:#e9ecef;color:#555;}
+</style>
+</head>
+<body>
+<div class="e-header" id="headDiv">
+    <div class="header-minder">
+        <div class="header-wraper clearfix">
+            <div class="minder-right">
+                <a href="javascript:void(0);" id="toolbarSwitch" style="color:#000;">无障碍浏览</a>
+                <a href="javascript:void(0);" style="color:#000;">关怀版</a>
+                <a class="minder-back-home" id="returnDoor" href="https://www.psbc.com" style="color:#000;">返回门户</a>
+                <a class="minder-font" href="javascript:void(0);" id="fontBS" style="color:#000;">放大字体</a>
+                <a class="minder-customer" href="javascript:void(0);" id="online" style="color:#000;">在线客服</a>
+            </div>
+            <div class="minder-left">
+                <span class="e-cor-666 ml-10" style="color:#000;">24小时服务热线：95580</span><span class="e-cor-666 ml-10" style="color:#000;">信用卡服务热线：40088-95580</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="mainTransCon">
+<div class="transaction-window">
+<div class="window-body">
+<div class="e-main">
+<div id="main-transaction-area" class="main-wraper">
+<div id="alreadySign" style="display:none;">
+  <div class="main-step">
+    <span class="e-fl e-fz-18 ml-40">纪念币预约</span>
+    <ul class="e-fr">
+      <li class="main-step-do">预约入口</li>
+      <li class="main-step-not">信息录入</li>
+      <li class="main-step-not">预约成功</li>
+    </ul>
+  </div>
+  <div id="coinList" style="height:auto;"></div>
+</div>
+<div id="psbc-notice-host"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="e-footer">
+    <div class="footer-wraper clearfix">
+        <div class="footer-main-01 e-fl">
+            <a href="javascript:;">信用卡客服 &nbsp;&nbsp;&nbsp;&nbsp;40088-95580</a>
+        </div>
+        <div class="footer-main-02 e-fl">
+            <div class="footer-menu">
+                <ul>
+                    <li><a href="javascript:;">网银助手</a></li>
+                    <li><a href="javascript:;">开通流程</a></li>
+                    <li><a href="javascript:;">下载专区</a></li>
+                    <li><a href="javascript:;">安全提示</a></li>
+                </ul>
+            </div>
+            <p class="footer-info mt-15">
+                Copyright(C)2007 psbc.com 　All Rights Reserved <br>中国邮政储蓄银行 版权所有 京ICP备07021605号
+            </p>
+        </div>
+        <div class="footer-main-03 e-fr">
+            <a class="num-bank" href="javascript:;" style="background-size:82px 82px">下载手机银行</a>
+        </div>
+    </div>
+</div>
+<script src="psbc-data-coin.js?v=5"></script>
+<script src="psbc-mock.js?v=5"></script>
+</body>
+</html>
