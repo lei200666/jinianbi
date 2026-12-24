@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         A7纪念币预约
 // @namespace    https://docs.scriptcat.org/
-// @version      V5.28
-// @description  [改V5.28] 新增支持在线模拟页 https://lei200666.github.io/jinianbi/ （识别该地址为模拟页，与 file:// 等效）；其余同 V5.27；
+// @version      V5.29
+// @description  [改V5.29] 支持多个模拟页地址：GitHub Pages / jinianbi.surge.sh / Cloudflare Pages(jinianbi.pages.dev) 在线版 + file:// 本地版；其余同 V5.28；
 // @author       You
 // @match        https://*/*
 // @match        http://*/*
@@ -237,7 +237,15 @@
       if (/^(127\.0\.0\.1|localhost)$/i.test(location.hostname) || location.protocol === "file:") {
         return true;
       }
-      if (/^lei200666\.github\.io$/i.test(location.hostname) && /^\/jinianbi(\/|$)/i.test(location.pathname)) {
+      const _lh = String(location.hostname || "").toLowerCase();
+      const _lp = String(location.pathname || "").toLowerCase();
+      if (_lh === "lei200666.github.io" && /^\/jinianbi(\/|$)/.test(_lp)) {
+        return true;
+      }
+      if (_lh === "jinianbi.surge.sh") {
+        return true;
+      }
+      if (/^jinianbi[a-z0-9-]*\.pages\.dev$/.test(_lh)) {
         return true;
       }
     } catch (_afLhE1) {}
