@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         A7纪念币预约
 // @namespace    https://docs.scriptcat.org/
-// @version      V5.33
-// @description  [改V5.33] 验证码聚焦三重保险：readonly 解锁也视作已发送、自动流程点击也触发、聚焦后 60 秒内被抢走自动拉回并弹提示；其余同 V5.32；
+// @version      V5.34
+// @description  [改V5.34] 新增页面左下角聚焦诊断条（显示银行/输入框/只读/可见/触发/焦点状态），其余同 V5.33；
 // @author       You
 // @match        https://*/*
 // @match        http://*/*
@@ -2380,6 +2380,19 @@
   let _afSmsChaseUntil = 0;
   let _afSmsRoEl = null;
   let _afSmsRoVal = null;
+  let _afWatchBadgeEl = null;
+  function _afWatchBadge(txt) {
+    try {
+      if (!document.body || !_afBkIsLocalHost()) return;
+      if (!_afWatchBadgeEl || !document.body.contains(_afWatchBadgeEl)) {
+        _afWatchBadgeEl = document.createElement("div");
+        _afWatchBadgeEl.id = "af-watch-badge";
+        _afWatchBadgeEl.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483646;background:rgba(17,24,39,.9);color:#a7f3d0;font:11px/1.5 Consolas,monospace;padding:4px 7px;border-radius:6px;max-width:78vw;white-space:pre-wrap;word-break:break-all;pointer-events:none;";
+        document.body.appendChild(_afWatchBadgeEl);
+      }
+      _afWatchBadgeEl.textContent = txt;
+    } catch (_afFe0) {}
+  }
   function _afSmsFocusWatch() {
     try {
       const b = _afBkCode();
@@ -2389,6 +2402,13 @@
         const bx = document.querySelector(".page-msgcode-box");
         el = bx && bx.querySelector("input");
       }
+      let _st = "v5.34 b=" + b + " el=" + (el ? "Y" : "N");
+      if (el) {
+        _st += " ro=" + (el.readOnly ? 1 : 0) + " dis=" + (el.disabled ? 1 : 0) + " vis=" + (_afVisible(el) ? 1 : 0) + " val=" + String(el.value || "").length;
+      }
+      const _ae = document.activeElement;
+      _st += " sent=" + (_afSmsSentAt ? 1 : 0) + " memo=" + ((_afBkMemo && _afBkMemo.sms) ? 1 : 0) + " act=" + ((el && _ae === el) ? "SMS" : ((_ae && (_ae.id || _ae.tagName)) || "-")) + " wf=" + (document.hasFocus() ? 1 : 0);
+      try { _afWatchBadge(_st); } catch (_afFe0b) {}
       if (!el) return;
       try {
         if (el !== _afSmsRoEl) {
