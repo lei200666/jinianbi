@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         A7纪念币预约
 // @namespace    https://docs.scriptcat.org/
-// @version      V5.32
-// @description  [改V5.32] 验证码聚焦防抢：聚焦后被图形验证码 OCR 的回填 focus 抢走时自动拉回（用户自己点了别处就停）；其余同 V5.31；
+// @version      V5.33
+// @description  [改V5.33] 验证码聚焦三重保险：readonly 解锁也视作已发送、自动流程点击也触发、聚焦后 60 秒内被抢走自动拉回并弹提示；其余同 V5.32；
 // @author       You
 // @match        https://*/*
 // @match        http://*/*
@@ -2378,18 +2378,33 @@
   let _afSmsSentAt = 0;
   let _afSmsFocusEl = null;
   let _afSmsChaseUntil = 0;
+  let _afSmsRoEl = null;
+  let _afSmsRoVal = null;
   function _afSmsFocusWatch() {
     try {
       const b = _afBkCode();
       if (!b) return;
-      if (b !== "icbc" && !_afSmsSentAt) return;
-      if (_afSmsSentAt && Date.now() - _afSmsSentAt > 180000) return;
       let el = _afBkSmsInput(b);
       if (b === "icbc" && !el) {
         const bx = document.querySelector(".page-msgcode-box");
         el = bx && bx.querySelector("input");
       }
-      if (!el || !_afVisible(el) || el.disabled || el.readOnly) return;
+      if (!el) return;
+      try {
+        if (el !== _afSmsRoEl) {
+          _afSmsRoEl = el;
+          _afSmsRoVal = !!el.readOnly;
+        } else {
+          if (_afSmsRoVal === true && el.readOnly === false) {
+            _afSmsSentAt = Date.now();
+            _afSmsFocusEl = null;
+          }
+          _afSmsRoVal = !!el.readOnly;
+        }
+      } catch (_afFe5a) {}
+      if (!_afSmsSentAt && !(_afBkMemo && _afBkMemo.sms)) return;
+      if (_afSmsSentAt && Date.now() - _afSmsSentAt > 300000) return;
+      if (!_afVisible(el) || el.disabled || el.readOnly) return;
       if (String(el.value || "").trim()) return;
       if (el === _afSmsFocusEl) {
         if (document.activeElement !== el && Date.now() < _afSmsChaseUntil && document.hasFocus()) {
@@ -2399,8 +2414,9 @@
       }
       if (_afBkFocusInput(el)) {
         _afSmsFocusEl = el;
-        _afSmsChaseUntil = Date.now() + 15000;
+        _afSmsChaseUntil = Date.now() + 60000;
         console.log("[AF] 光标已定位到验证码输入框");
+        try { _0xa0816("🎯 光标已定位到短信验证码输入框"); } catch (_afFe5b) {}
       }
     } catch (_afFe5) {}
   }
