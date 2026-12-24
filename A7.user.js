@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         A7纪念币预约
 // @namespace    https://docs.scriptcat.org/
-// @version      V5.30
-// @description  [改V5.30] 支持花生壳文件托管模拟页(gicp.fun/s/...)；五家银行表单填完后自动把光标定位到验证码输入框；其余同 V5.29；
+// @version      V5.31
+// @description  [改V5.31] 新增通用“验证码框聚焦监听”：不管自动还是手动，点了发送/获取验证码后，输入框一可编辑就把光标放进去（含邮储 readonly 解锁后）；其余同 V5.30；
 // @author       You
 // @match        https://*/*
 // @match        http://*/*
@@ -1637,6 +1637,7 @@
       }
       _afSmsLast = Date.now();
       _afBtn.click();
+      try { _afSmsSentAt = Date.now(); _afSmsFocusEl = null; } catch (_afFe8) {}
       console.log("[AF] 已自动点击「" + ((_afBtn.textContent || _afBtn.value || "").trim().slice(0, 12)) + "」");
     } catch (_afE22) {}
   }
@@ -2374,6 +2375,43 @@
     } catch (_afFe4) {}
     return false;
   }
+  let _afSmsSentAt = 0;
+  let _afSmsFocusEl = null;
+  function _afSmsFocusWatch() {
+    try {
+      const b = _afBkCode();
+      if (!b) return;
+      if (b !== "icbc" && !_afSmsSentAt) return;
+      if (_afSmsSentAt && Date.now() - _afSmsSentAt > 180000) return;
+      let el = _afBkSmsInput(b);
+      if (b === "icbc" && !el) {
+        const bx = document.querySelector(".page-msgcode-box");
+        el = bx && bx.querySelector("input");
+      }
+      if (!el || el === _afSmsFocusEl) return;
+      if (!_afVisible(el) || el.disabled || el.readOnly) return;
+      if (String(el.value || "").trim()) return;
+      if (_afBkFocusInput(el)) {
+        _afSmsFocusEl = el;
+        console.log("[AF] 光标已定位到验证码输入框");
+      }
+    } catch (_afFe5) {}
+  }
+  try {
+    setInterval(_afSmsFocusWatch, 600);
+    document.addEventListener("click", function (_afEv) {
+      try {
+        const t = _afEv && _afEv.target;
+        if (!t || !t.closest) return;
+        const el = t.closest("a,button,span,div,li,label");
+        const txt = String((el && el.textContent) || "").trim().slice(0, 24);
+        if (/发送短信验证码|获取短信验证码|获取验证码|发送验证码|获取动态码|重新获取/.test(txt)) {
+          _afSmsSentAt = Date.now();
+          _afSmsFocusEl = null;
+        }
+      } catch (_afFe6) {}
+    }, true);
+  } catch (_afFe7) {}
   async function _afBkSmsCode(bank) {
     const inp = _afBkSmsInput(bank);
     if (!inp) return false;
