@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         A7纪念币预约
 // @namespace    https://docs.scriptcat.org/
-// @version      V5.34
-// @description  [改V5.34] 新增页面左下角聚焦诊断条（显示银行/输入框/只读/可见/触发/焦点状态），其余同 V5.33；
+// @version      V5.35
+// @description  [改V5.35] 聚焦拉回不再要求窗口在前台（document.hasFocus 去掉），追赶窗口 5 分钟，切回窗口/标签时立刻检查；其余同 V5.34；
 // @author       You
 // @match        https://*/*
 // @match        http://*/*
@@ -2427,14 +2427,14 @@
       if (!_afVisible(el) || el.disabled || el.readOnly) return;
       if (String(el.value || "").trim()) return;
       if (el === _afSmsFocusEl) {
-        if (document.activeElement !== el && Date.now() < _afSmsChaseUntil && document.hasFocus()) {
+        if (document.activeElement !== el && Date.now() < _afSmsChaseUntil) {
           _afBkFocusInput(el);
         }
         return;
       }
       if (_afBkFocusInput(el)) {
         _afSmsFocusEl = el;
-        _afSmsChaseUntil = Date.now() + 60000;
+        _afSmsChaseUntil = Date.now() + 300000;
         console.log("[AF] 光标已定位到验证码输入框");
         try { _0xa0816("🎯 光标已定位到短信验证码输入框"); } catch (_afFe5b) {}
       }
@@ -2461,6 +2461,8 @@
         }
       } catch (_afFe9) {}
     }, true);
+    window.addEventListener("focus", function () { try { _afSmsFocusWatch(); } catch (_afFe7b) {} });
+    document.addEventListener("visibilitychange", function () { try { _afSmsFocusWatch(); } catch (_afFe7c) {} });
   } catch (_afFe7) {}
   async function _afBkSmsCode(bank) {
     const inp = _afBkSmsInput(bank);
