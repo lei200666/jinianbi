@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         A7纪念币预约
 // @namespace    https://docs.scriptcat.org/
-// @version      V5.29
-// @description  [改V5.29] 支持多个模拟页地址：GitHub Pages / jinianbi.surge.sh / Cloudflare Pages(jinianbi.pages.dev) 在线版 + file:// 本地版；其余同 V5.28；
+// @version      V5.30
+// @description  [改V5.30] 支持花生壳文件托管模拟页(gicp.fun/s/...)；五家银行表单填完后自动把光标定位到验证码输入框；其余同 V5.29；
 // @author       You
 // @match        https://*/*
 // @match        http://*/*
@@ -246,6 +246,9 @@
         return true;
       }
       if (/^jinianbi[a-z0-9-]*\.pages\.dev$/.test(_lh)) {
+        return true;
+      }
+      if (/(^|\.)(gicp|ficp)\.fun$/i.test(_lh) && /^\/s\//.test(_lp)) {
         return true;
       }
     } catch (_afLhE1) {}
@@ -2342,6 +2345,35 @@
     }
     return null;
   }
+  function _afBkFocusInput(el) {
+    try {
+      if (!el || !_afVisible(el) || el.disabled || el.readOnly) {
+        return false;
+      }
+      try { el.scrollIntoView({ block: "center", inline: "nearest" }); } catch (_afFe1) {}
+      el.focus();
+      try {
+        const _l = String(el.value || "").length;
+        if (el.setSelectionRange) el.setSelectionRange(_l, _l);
+      } catch (_afFe2) {}
+      return true;
+    } catch (_afFe3) {}
+    return false;
+  }
+  function _afBkFocusSms(bank) {
+    try {
+      let el = _afBkSmsInput(bank);
+      if (bank === "icbc" && !el) {
+        const bx = document.querySelector(".page-msgcode-box");
+        el = bx && bx.querySelector("input");
+      }
+      if (el && _afBkFocusInput(el)) {
+        console.log("[AF] 光标已定位到验证码输入框");
+        return true;
+      }
+    } catch (_afFe4) {}
+    return false;
+  }
   async function _afBkSmsCode(bank) {
     const inp = _afBkSmsInput(bank);
     if (!inp) return false;
@@ -2368,6 +2400,10 @@
     const inp = box2.querySelector("input");
     const ok = box2.querySelector(".msg-ok");
     if (!inp || !ok) return false;
+    if (!box2.__afFocus && _afBkFocusInput(inp)) {
+      box2.__afFocus = true;
+      console.log("[AF] 光标已定位到验证码输入框");
+    }
     if (/^\d{6}$/.test(String(inp.value || "").trim())) {
       _afTap(ok);
       console.log("[AF] 工商：短信验证码已提交");
@@ -2447,6 +2483,11 @@
         if (cur && String(cur.value || "").trim().length >= 3) break;
         await _afSleep(250);
       }
+      const _afCapNow = _afBkCapInput();
+      if (_afCapNow && String(_afCapNow.value || "").trim().length < 3 && !_afBkMemo.focusCap && _afBkFocusInput(_afCapNow)) {
+        _afBkMemo.focusCap = true;
+        console.log("[AF] 图形验证码未填，光标已定位到验证码输入框");
+      }
     }
     if (segs.length && !_afBkMemo.branch) {
       // 网点没有选上：提示已经给出，不再继续提交（避免发出错误数据）
@@ -2461,6 +2502,9 @@
       try { _afTrySmsClick(G); } catch (_afBkE22) {}
     }
     await _afBkSmsCode(bank);
+    if (!_afBkMemo.focusSms && _afBkFocusSms(bank)) {
+      _afBkMemo.focusSms = true;
+    }
     _afBkMemo.submit = true;
     await _afSleep(350);
     let _afClicked = false;
